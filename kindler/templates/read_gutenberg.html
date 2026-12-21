@@ -5,19 +5,23 @@
     {{ search_nav(url_for('gutenberg.search'), query) }}
     <div class="source-info">
         <p class="download-links">
-            {% if book['formats']['text/plain; charset=us-ascii'] %}
-                <a href="{{ book['formats']['text/plain; charset=us-ascii'] }}">[.txt]</a>
+            {% if book['htmlUrl'] %}
+                <a href="{{ book['htmlUrl'] }}">[.html]</a>
             {% endif %}
-            {% if book['formats']['application/epub+zip'] %}
-                <a href="{{ book['formats']['application/epub+zip'] }}">[.epub]</a>
+            {% if book['epubUrl'] %}
+                <a href="{{ book['epubUrl'] }}">[.epub]</a>
             {% endif %}
-            {% if book['formats']['application/x-mobipocket-ebook'] %}
-                <a href="{{ book['formats']['application/x-mobipocket-ebook'] }}">[.mobi]</a>
+            {% if book['azwUrl'] %}
+                <a href="{{ book['azwUrl'] }}">[.mobi]</a>
             {% endif %}
-                <a href="https://www.gutenberg.org/ebooks/{{ book['id'] }}.kindle.images">[.mobi (old)]</a>
+            {% if book['mobiUrl'] %}
+                <a href="{{ book['mobiUrl'] }}">[.mobi (old)]</a>
+            {% endif %}
         </p>
     </div>
     <h1 class="h1-ebook">{{ book['title'] }}</h1>
-    <h2 class="h2-ebook">by {{ book['authors'] | map(attribute='name') | join(', ') }}</h2>
-    <p>{{ book['summaries'][0] }}</p>
+    <h2 class="h2-ebook">by {{ book['author'] }}</h2>
+    {% if book['summary'] %}
+    <p>{{ book['summary'] }}</p>
+    {% endif %}
 {% endblock %}

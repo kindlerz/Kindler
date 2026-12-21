@@ -6,11 +6,12 @@
     <table class="library-table">
         <tr>
             {% for result in results %}
-            {% set author_names = result['authors'] | map(attribute='name') %}
+            {% set cover = result['coverImageUrl'] %}
+            {% set gutenberg_prefix = gutenberg_host ~ '/' %}
             <td>
                 <a href="{{ url_for('gutenberg.readability_page', id=result['id'], q=query) }}">
-                <img src="{% if result['formats']['image/jpeg'] %}{{ url_for('gutenberg.cover', book_id=result['id']) }}{% else %}{{ result['formats']['image/jpeg'] }}{% endif %}" alt="{{ result['title'] }}">
-                <small>{{ author_names | join(', ') }}</small>
+                <img src="{% if cover and cover.startswith(gutenberg_prefix) %}{{ url_for('gutenberg.cover', path=cover[gutenberg_prefix|length:]) }}{% else %}{{ cover }}{% endif %}" alt="{{ result['title'] }}">
+                <small>{{ result['author'] }}</small>
                 </a>
             </td>
             {% if loop.index % 3 == 0 and not loop.last %}
