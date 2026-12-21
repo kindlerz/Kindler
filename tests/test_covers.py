@@ -53,7 +53,7 @@ def test_favicon_served_as_icon(client):
 
 
 def test_gutenberg_cover_builds_upstream_url_and_passes_through(client, upstream):
-    resp = client.get("/gutenberg/cover/1342.jpg")
+    resp = client.get("/gutenberg/cover/cache/epub/1342/pg1342.cover.medium.jpg")
     assert resp.status_code == 200
     assert resp.get_data() == b"IMG"
     assert resp.headers["Content-Type"] == "image/jpeg"
@@ -75,7 +75,10 @@ def test_standard_ebooks_cover_builds_upstream_url_and_passes_through(client, up
     assert kwargs["timeout"]
 
 
-COVER_URLS = ["/gutenberg/cover/1.jpg", "/standard_ebooks/cover/a.jpg"]
+COVER_URLS = [
+    "/gutenberg/cover/cache/epub/1/pg1.cover.medium.jpg",
+    "/standard_ebooks/cover/a.jpg",
+]
 
 
 @pytest.mark.parametrize("url", COVER_URLS)
@@ -118,6 +121,21 @@ def test_standard_ebooks_cover_rejects_bad_paths_without_upstream_call(
     client, upstream, path
 ):
     resp = client.get(f"/standard_ebooks/cover/{path}")
+    assert resp.status_code == 404
+    assert upstream.calls == []
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "ebooks/1342.jpg",
+        "cache/epub/../../x.jpg",
+        "cache/epub/1/pg1.cover.medium.jpg%3Fx=.jpg",
+        "cache/epub/1/pg1.epub",
+    ],
+)
+def test_gutenberg_cover_rejects_paths_outside_cache(client, upstream, path):
+    resp = client.get(f"/gutenberg/cover/{path}")
     assert resp.status_code == 404
     assert upstream.calls == []
 
